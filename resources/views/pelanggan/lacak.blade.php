@@ -3,38 +3,52 @@
 @section('title', 'Lacak Status Pesanan - Leatherleaf Florist')
 
 @section('content')
-    <div class="page-header" style="text-align: center;">
+    <nav class="breadcrumb" aria-label="Navigasi halaman">
+        <a href="{{ route('pelanggan.beranda') }}">Beranda</a>
+        <span class="breadcrumb-sep">/</span>
+        <strong>Lacak Pesanan</strong>
+    </nav>
+
+    <div class="page-header page-header-centered">
+        <span class="hero-badge">Pelacakan Pesanan Tanpa Login</span>
         <h1>Lacak Status Pesanan Bunga</h1>
-        <p>Masukkan kode pesanan Anda untuk melihat perkembangan pengerjaan dan pengiriman.</p>
+        <p>Masukkan kode pesanan unik Anda untuk memantau tahap perangkaian hingga pengiriman ke lokasi acara.</p>
     </div>
 
     @if(session('checkout_success'))
-        <div class="alert-success show" style="max-width: 650px; margin: 0 auto 20px; text-align: center;">
-            &#10003; Pesanan Anda berhasil disimpan ke sistem dengan kode <strong>{{ session('checkout_success') }}</strong>. Simpan kode ini untuk memantau progres pengerjaan.
+        <div class="checkout-success-banner">
+            <div class="checkout-success-icon" aria-hidden="true">&#10003;</div>
+            <div class="checkout-success-body">
+                <strong>Pesanan Berhasil Disimpan!</strong>
+                <p>Simpan kode pesanan unik di bawah ini untuk memantau perkembangan pengerjaan bunga Anda kapan saja.</p>
+                <div class="order-code-highlight order-code-inline">{{ session('checkout_success') }}</div>
+            </div>
         </div>
     @endif
 
-    <div class="card track-search-box">
+    <section class="card track-search-box">
         <form action="{{ route('pelanggan.lacak') }}" method="GET" class="track-input-group">
             <input type="text" name="kode" value="{{ $kode }}" class="form-control" placeholder="Masukkan kode pesanan (contoh: LLF-007)" required>
             <button type="submit" class="btn btn-primary">Cek Status</button>
         </form>
 
         <div class="sample-codes">
-            <span>Daftar kode terdaftar:</span>
+            <span class="sample-codes-label">Daftar kode terdaftar:</span>
             @foreach($orders as $ord)
-                <a href="{{ route('pelanggan.lacak', ['kode' => $ord['kodePesanan']]) }}" class="code-chip">
+                <a href="{{ route('pelanggan.lacak', ['kode' => $ord['kodePesanan']]) }}"
+                   class="code-chip {{ strtoupper($ord['kodePesanan']) === $kode ? 'active' : '' }}">
                     {{ $ord['kodePesanan'] }}
                 </a>
             @endforeach
         </div>
-    </div>
+    </section>
 
     @if($kode !== '' && !$pesanan)
-        <div class="card empty-state" style="max-width: 650px; margin: 0 auto;">
-            <h3>Kode Pesanan "{{ $kode }}" Tidak Ditemukan</h3>
-            <p>Pastikan penulisan kode pesanan benar atau pilih salah satu kode di atas.</p>
-        </div>
+        <section class="card empty-state track-not-found">
+            <div class="empty-state-icon" aria-hidden="true">&#128269;</div>
+            <h3>Kode Pesanan &ldquo;{{ $kode }}&rdquo; Tidak Ditemukan</h3>
+            <p>Pastikan penulisan kode pesanan sudah sesuai atau pilih salah satu kode terdaftar di atas.</p>
+        </section>
     @endif
 
     @if($pesanan)
@@ -42,47 +56,113 @@
             $urutan = ['Menunggu Konfirmasi', 'Sedang Dirangkai', 'Dalam Pengiriman', 'Selesai'];
             $idxAktif = array_search($pesanan['status'], $urutan);
             if ($idxAktif === false) $idxAktif = 0;
+
+            $statusClass = 'status-pending';
+            if ($pesanan['status'] === 'Sedang Dirangkai' || $pesanan['status'] === 'Dalam Pengiriman') {
+                $statusClass = 'status-process';
+            } elseif ($pesanan['status'] === 'Selesai') {
+                $statusClass = 'status-done';
+            } elseif (stripos($pesanan['status'], 'Batal') !== false) {
+                $statusClass = 'status-cancel';
+            }
         @endphp
 
-        <div class="card" style="max-width: 820px; margin: 0 auto;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
-                <div>
-                    <span class="badge-cat">Kode Pesanan</span>
-                    <h2 style="font-size: 1.5rem; color: var(--primary-dark);">{{ $pesanan['kodePesanan'] }}</h2>
+        <article class="card track-result-card">
+            <div class="track-order-header">
+                <div class="track-code-block">
+                    <span class="track-code-label">Kode Pesanan Unik</span>
+                    <div class="track-code-row">
+                        <h2 class="track-code-value">{{ $pesanan['kodePesanan'] }}</h2>
+                        <span class="status-pill {{ $statusClass }}">{{ $pesanan['status'] }}</span>
+                    </div>
                 </div>
-                <div style="text-align: right; font-size: 0.88rem; color: var(--text-muted);">
-                    <div>Waktu Order: <strong>{{ $pesanan['tanggalOrder'] }}</strong></div>
-                    <div>Total Tagihan: <strong style="color: var(--primary);">Rp {{ number_format($pesanan['totalTagihan'], 0, ',', '.') }}</strong></div>
+
+                <div class="track-total-block">
+                    <div class="track-order-time">Waktu Order: <strong>{{ $pesanan['tanggalOrder'] }}</strong></div>
+                    <div class="track-order-total">
+                        <span>Total Tagihan</span>
+                        <strong>Rp {{ number_format($pesanan['totalTagihan'], 0, ',', '.') }}</strong>
+                    </div>
                 </div>
             </div>
 
-            <div class="stepper">
+            <div class="stepper" role="list" aria-label="Tahapan pengerjaan pesanan">
                 @foreach($urutan as $i => $tahap)
-                    <div class="step-item {{ $i < $idxAktif ? 'done' : ($i === $idxAktif ? 'active' : '') }}">
+                    @php
+                        $stepState = $i < $idxAktif ? 'done' : ($i === $idxAktif ? 'active' : '');
+                    @endphp
+                    <div class="step-item {{ $stepState }}" role="listitem">
+                        <span class="step-indicator" aria-hidden="true">
+                            @if($i < $idxAktif)
+                                &#10003;
+                            @else
+                                {{ $i + 1 }}
+                            @endif
+                        </span>
                         <span class="step-num">Tahap {{ $i + 1 }}</span>
-                        {{ $tahap }}
+                        <span class="step-title">{{ $tahap }}</span>
                     </div>
                 @endforeach
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; font-size: 0.9rem;">
-                <div><strong>Pemesan:</strong> {{ $pesanan['namaPemesan'] }}</div>
-                <div><strong>No. WhatsApp:</strong> {{ $pesanan['noWa'] }}</div>
-                <div style="grid-column: 1 / -1;"><strong>Metode Bayar:</strong> {{ $pesanan['metodeBayar'] }}</div>
+            <div class="track-meta-grid">
+                <div class="track-meta-tile">
+                    <span class="track-meta-label">Nama Pemesan</span>
+                    <strong>{{ $pesanan['namaPemesan'] }}</strong>
+                </div>
+                <div class="track-meta-tile">
+                    <span class="track-meta-label">Nomor WhatsApp</span>
+                    <strong>{{ $pesanan['noWa'] }}</strong>
+                </div>
+                <div class="track-meta-tile track-meta-full">
+                    <span class="track-meta-label">Metode Pembayaran</span>
+                    <strong>{{ $pesanan['metodeBayar'] }}</strong>
+                </div>
             </div>
 
-            <h3 style="font-size: 1.05rem; margin-bottom: 10px; color: var(--primary-dark);">Rincian Karangan Bunga</h3>
-            @foreach($pesanan['items'] as $item)
-                <div class="custom-detail-box" style="margin-bottom: 10px;">
-                    <div style="font-weight: 700; color: var(--text-main);">
-                        {{ $item['namaProduk'] }} (Rp {{ number_format($item['harga'], 0, ',', '.') }})
-                    </div>
-                    <div><strong>Teks Ucapan:</strong> "{{ $item['ucapan'] }}"</div>
-                    <div><strong>Pengirim:</strong> {{ $item['pengirim'] }}</div>
-                    <div><strong>Penerima:</strong> {{ $item['namaPenerima'] ?? '-' }} ({{ $item['telpPenerima'] ?? '-' }})</div>
-                    <div><strong>Jadwal &amp; Alamat ({{ $item['wilayah'] }}):</strong> {{ $item['tanggalKirim'] }} ({{ $item['jamKirim'] }} WIB) — {{ $item['alamatKirim'] }}</div>
+            <div class="track-items-section">
+                <h3 class="track-items-heading">Rincian Karangan Bunga ({{ count($pesanan['items']) }})</h3>
+                <div class="track-items-list">
+                    @foreach($pesanan['items'] as $item)
+                        @php
+                            $itemOngkir = (int) ($item['ongkir'] ?? 0);
+                        @endphp
+                        <div class="custom-detail-box track-item-card">
+                            <div class="track-item-top">
+                                <h4 class="track-item-name">{{ $item['namaProduk'] }}</h4>
+                                <div class="track-item-prices">
+                                    <span class="cart-price-main">Rp {{ number_format($item['harga'], 0, ',', '.') }}</span>
+                                    <span class="cart-ongkir-chip {{ $itemOngkir === 0 ? 'is-free' : 'is-paid' }}">
+                                        @if($itemOngkir === 0)
+                                            Gratis Ongkir
+                                        @else
+                                            + Ongkir Rp {{ number_format($itemOngkir, 0, ',', '.') }}
+                                        @endif
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="ucapan-quote">
+                                <span class="detail-label">Teks Ucapan</span>
+                                <p>&ldquo;{{ $item['ucapan'] }}&rdquo;</p>
+                            </div>
+
+                            <div class="custom-meta-grid">
+                                <div><strong>Pengirim:</strong> {{ $item['pengirim'] }}</div>
+                                <div><strong>Penerima:</strong> {{ $item['namaPenerima'] ?? '-' }} ({{ $item['telpPenerima'] ?? '-' }})</div>
+                                <div><strong>Jadwal Kirim:</strong> {{ $item['tanggalKirim'] }} ({{ $item['jamKirim'] }} WIB)</div>
+                                <div><strong>Wilayah:</strong> {{ $item['wilayah'] }}</div>
+                                <div class="custom-meta-full"><strong>Alamat Tujuan:</strong> {{ $item['alamatKirim'] }}</div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
+            </div>
+
+            <div class="track-footer-actions">
+                <a href="{{ route('pelanggan.beranda') }}" class="btn btn-outline">&larr; Kembali ke Katalog Bunga</a>
+                <a href="{{ route('pelanggan.detail') }}" class="btn btn-primary">Pesan Karangan Baru</a>
+            </div>
+        </article>
     @endif
 @endsection
