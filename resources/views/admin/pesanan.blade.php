@@ -8,11 +8,19 @@
         $statusList = ['Menunggu Konfirmasi', 'Sedang Dirangkai', 'Dalam Pengiriman', 'Selesai'];
     @endphp
 
-    <div class="panel-card">
+    <section class="panel-card">
         <div class="panel-header">
-            <h2>Daftar Pesanan Pelanggan</h2>
-            <form action="{{ route('admin.pesanan') }}" method="GET" style="display: flex; gap: 8px; align-items: center;">
-                <select name="status" class="form-control" style="width: auto;" onchange="this.form.submit()">
+            <div class="panel-title-wrap">
+                <div class="panel-title-row">
+                    <h2>Daftar Pesanan Pelanggan</h2>
+                    <span class="count-pill">{{ count($orders) }} Pesanan</span>
+                </div>
+                <span class="panel-subtitle">Perbarui status pengerjaan secara langsung atau lihat rincian teks ucapan papan.</span>
+            </div>
+
+            <form action="{{ route('admin.pesanan') }}" method="GET" class="filter-bar">
+                <label for="filter-status-pesanan" class="filter-label">Filter Status:</label>
+                <select id="filter-status-pesanan" name="status" class="form-control filter-select" onchange="this.form.submit()">
                     <option value="Semua" {{ $statusFilter === 'Semua' ? 'selected' : '' }}>Semua Status</option>
                     @foreach($statusList as $st)
                         <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
@@ -40,19 +48,20 @@
                             if ($ord['status'] === 'Menunggu Konfirmasi') $badgeClass = 'badge-pending';
                             elseif ($ord['status'] === 'Sedang Dirangkai') $badgeClass = 'badge-proses';
                             elseif ($ord['status'] === 'Dalam Pengiriman') $badgeClass = 'badge-kirim';
+                            elseif (stripos($ord['status'], 'Batal') !== false) $badgeClass = 'badge-batal';
                         @endphp
                         <tr>
                             <td>
-                                <strong>{{ $ord['kodePesanan'] }}</strong><br>
-                                <small style="color: var(--text-muted);">{{ $ord['tanggalOrder'] }}</small>
+                                <strong class="code-text">{{ $ord['kodePesanan'] }}</strong>
+                                <span class="cell-sub">{{ $ord['tanggalOrder'] }}</span>
                             </td>
                             <td>
-                                {{ $ord['namaPemesan'] }}<br>
-                                <small style="color: var(--text-muted);">{{ $ord['noWa'] }}</small>
+                                <span class="cell-primary">{{ $ord['namaPemesan'] }}</span>
+                                <span class="cell-sub">{{ $ord['noWa'] }}</span>
                             </td>
                             <td>
-                                <strong>Rp {{ number_format($ord['totalTagihan'], 0, ',', '.') }}</strong><br>
-                                <small style="color: var(--text-muted);">{{ $ord['metodeBayar'] }}</small>
+                                <strong class="price-text">Rp {{ number_format($ord['totalTagihan'], 0, ',', '.') }}</strong>
+                                <span class="cell-sub">{{ $ord['metodeBayar'] }}</span>
                             </td>
                             <td><span class="badge {{ $badgeClass }}">{{ $ord['status'] }}</span></td>
                             <td>
@@ -66,7 +75,7 @@
                                 </form>
                             </td>
                             <td>
-                                <div style="display: flex; gap: 6px;">
+                                <div class="table-actions">
                                     <button type="button"
                                             class="btn btn-sm btn-edit"
                                             data-order="{{ json_encode($ord) }}"
@@ -85,20 +94,20 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="text-align: center; color: var(--text-muted);">Tidak ada pesanan dengan status tersebut.</td>
+                            <td colspan="6" class="table-empty">Tidak ada pesanan dengan status tersebut.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- MODAL DETAIL PESANAN -->
     <div id="modal-order-detail" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="detail-order-title">Detail Pesanan</h3>
-                <button type="button" class="modal-close" onclick="tutupDetailPesanan()">&times;</button>
+                <button type="button" class="modal-close" onclick="tutupDetailPesanan()" aria-label="Tutup modal">&times;</button>
             </div>
             <div id="detail-order-content"></div>
         </div>
@@ -113,8 +122,8 @@
 
         const itemsHtml = (ord.items || []).map(item => `
             <div class="detail-item-card">
-                <div style="font-weight:700; margin-bottom:4px;">${item.namaProduk} — Rp ${Number(item.harga).toLocaleString('id-ID')}</div>
-                <div><strong>Teks Ucapan:</strong> "${item.ucapan}"</div>
+                <div class="detail-item-title">${item.namaProduk} — Rp ${Number(item.harga).toLocaleString('id-ID')}</div>
+                <div class="detail-ucapan"><strong>Teks Ucapan:</strong> "${item.ucapan}"</div>
                 <div><strong>Pengirim di Papan:</strong> ${item.pengirim}</div>
                 <div><strong>Penerima:</strong> ${item.namaPenerima || '-'} (${item.telpPenerima || '-'})</div>
                 <div><strong>Jadwal Kirim:</strong> ${item.tanggalKirim} pukul ${item.jamKirim} WIB</div>
@@ -124,10 +133,13 @@
         `).join('');
 
         document.getElementById('detail-order-content').innerHTML = `
-            <p style="margin-bottom:6px;"><strong>Pemesan:</strong> ${ord.namaPemesan} (${ord.noWa})</p>
-            <p style="margin-bottom:6px;"><strong>Metode Bayar:</strong> ${ord.metodeBayar}</p>
-            <p style="margin-bottom:14px;"><strong>Total Tagihan:</strong> Rp ${Number(ord.totalTagihan).toLocaleString('id-ID')} &bull; <strong>${ord.status}</strong></p>
-            <h4 style="margin-bottom:8px; color:var(--primary-dark);">Daftar Item &amp; Teks Ucapan Papan:</h4>
+            <div class="modal-order-meta">
+                <div><span>Pemesan</span><strong>${ord.namaPemesan} (${ord.noWa})</strong></div>
+                <div><span>Status</span><strong>${ord.status}</strong></div>
+                <div><span>Metode Bayar</span><strong>${ord.metodeBayar}</strong></div>
+                <div><span>Total Tagihan</span><strong class="price-text">Rp ${Number(ord.totalTagihan).toLocaleString('id-ID')}</strong></div>
+            </div>
+            <h4 class="modal-section-title">Daftar Item &amp; Teks Ucapan Papan:</h4>
             ${itemsHtml}
         `;
         document.getElementById('modal-order-detail').classList.add('show');

@@ -22,30 +22,31 @@
                 </div>
             </div>
 
-            <div class="hero-highlight-card">
+            <aside class="hero-highlight-card">
+                <span class="highlight-kicker">Keunggulan Layanan</span>
                 <h3>Informasi Layanan Toko</h3>
                 <ul>
                     <li><strong>3 Pilihan Ukuran Papan:</strong> Kecil (Rp 500.000), Sedang (Rp 600.000), dan Besar (Rp 800.000).</li>
                     <li><strong>Tarif Pengiriman Transparan:</strong> Gratis Ongkir seluruh wilayah Kab. Kuningan; Rp 100.000 untuk luar Kab. Kuningan.</li>
                     <li><strong>Tanpa Wajib Daftar Akun:</strong> Pelanggan dapat langsung memilih produk, checkout, dan memantau progres lewat kode pesanan.</li>
                 </ul>
-            </div>
+            </aside>
         </div>
     </section>
 @endsection
 
 @section('content')
-    <section id="katalog-bunga">
+    <section id="katalog-bunga" class="catalog-section">
         <div class="catalog-header">
-            <div class="page-header" style="margin-bottom: 0;">
+            <div class="page-header catalog-heading">
                 <h1>Katalog Bunga Leatherleaf Florist</h1>
                 <p>Pilih kategori atau cari jenis karangan bunga yang Anda butuhkan.</p>
             </div>
 
-            <form action="{{ route('pelanggan.beranda') }}" method="GET" class="search-box-wrap" style="display: flex; gap: 6px;">
+            <form action="{{ route('pelanggan.beranda') }}" method="GET" class="search-box-wrap">
                 <input type="hidden" name="kategori" value="{{ $kategoriAktif }}">
                 <input type="text" name="q" value="{{ $keyword }}" class="form-control" placeholder="Cari papan / bouquet...">
-                <button type="submit" class="btn btn-primary" style="padding: 9px 14px;">Cari</button>
+                <button type="submit" class="btn btn-primary search-submit-btn">Cari</button>
             </form>
         </div>
 
@@ -53,13 +54,22 @@
             $daftarKategori = ['Semua', 'Papan Pernikahan', 'Papan Duka Cita', 'Papan Selamat & Sukses', 'Hand Bouquet'];
         @endphp
 
-        <div class="filter-tabs">
-            @foreach($daftarKategori as $kat)
-                <a href="{{ route('pelanggan.beranda', ['kategori' => $kat, 'q' => $keyword]) }}"
-                   class="filter-btn {{ $kategoriAktif === $kat ? 'active' : '' }}">
-                    {{ $kat }}
-                </a>
-            @endforeach
+        <div class="catalog-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter kategori produk">
+                @foreach($daftarKategori as $kat)
+                    <a href="{{ route('pelanggan.beranda', ['kategori' => $kat, 'q' => $keyword]) }}"
+                       class="filter-btn {{ $kategoriAktif === $kat ? 'active' : '' }}">
+                        {{ $kat }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="catalog-result-info">
+                Menampilkan <strong>{{ count($produkList) }}</strong> produk
+                @if($keyword !== '' || $kategoriAktif !== 'Semua')
+                    <a href="{{ route('pelanggan.beranda') }}#katalog-bunga" class="catalog-reset-link">Reset filter</a>
+                @endif
+            </div>
         </div>
 
         <div class="product-grid">
@@ -71,9 +81,15 @@
                         : 'Rp ' . number_format($prod['harga'], 0, ',', '.');
                 @endphp
                 <article class="product-card">
-                    <img src="{{ asset($prod['gambar']) }}" alt="{{ $prod['nama'] }}" class="product-card-img">
+                    <div class="product-card-media">
+                        <img src="{{ asset($prod['gambar']) }}" alt="{{ $prod['nama'] }}" class="product-card-img">
+                        @if(!empty($prod['stok']))
+                            <span class="product-card-stock">{{ $prod['stok'] }}</span>
+                        @endif
+                    </div>
+
                     <div class="product-card-body">
-                        <span class="badge-cat" style="align-self: flex-start;">{{ $prod['kategori'] }}</span>
+                        <span class="badge-cat product-card-badge">{{ $prod['kategori'] }}</span>
                         <h3 class="product-card-title">{{ $prod['nama'] }}</h3>
 
                         @if($hasVarian)
@@ -85,27 +101,33 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="product-card-meta">Ukuran: {{ $prod['ukuran'] }}</div>
+                            <div class="product-card-meta"><strong>Ukuran:</strong> {{ $prod['ukuran'] }}</div>
                         @endif
 
-                        <div class="product-card-meta">Estimasi: {{ $prod['estimasi'] }}</div>
-                        <div class="product-card-price">{{ $hargaTampil }}</div>
-                        <a href="{{ route('pelanggan.detail', ['id' => $prod['id']]) }}" class="btn btn-primary btn-block">
-                            Pesan &amp; Pilih Ukuran
-                        </a>
+                        <div class="product-card-meta"><strong>Estimasi:</strong> {{ $prod['estimasi'] }}</div>
+
+                        <div class="product-card-footer">
+                            <div class="product-card-price">{{ $hargaTampil }}</div>
+                            <a href="{{ route('pelanggan.detail', ['id' => $prod['id']]) }}" class="btn btn-primary btn-block">
+                                Pesan &amp; Pilih Ukuran
+                            </a>
+                        </div>
                     </div>
                 </article>
             @empty
-                <div class="card empty-state" style="grid-column: 1 / -1;">
+                <div class="card empty-state catalog-empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">&#127807;</div>
                     <h3>Produk Tidak Ditemukan</h3>
-                    <p>Coba pilih kategori lain atau hapus kata kunci pencarian.</p>
+                    <p>Coba pilih kategori lain atau hapus kata kunci pencarian untuk melihat seluruh koleksi kami.</p>
+                    <a href="{{ route('pelanggan.beranda') }}#katalog-bunga" class="btn btn-outline">Tampilkan Semua Produk</a>
                 </div>
             @endforelse
         </div>
     </section>
 
     <section class="steps-section">
-        <div class="page-header" style="text-align: center;">
+        <div class="page-header page-header-centered">
+            <span class="hero-badge">Alur Pemesanan Singkat</span>
             <h1>Cara Pemesanan di Leatherleaf Florist</h1>
             <p>Tiga langkah mudah dari pemilihan bunga hingga pengantaran ke lokasi acara.</p>
         </div>

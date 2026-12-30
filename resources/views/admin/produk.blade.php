@@ -4,9 +4,15 @@
 @section('page_title', 'Kelola Data Produk')
 
 @section('content')
-    <div class="panel-card">
+    <section class="panel-card">
         <div class="panel-header">
-            <h2>Manajemen Katalog Bunga (storage/app/data/produk.json)</h2>
+            <div class="panel-title-wrap">
+                <div class="panel-title-row">
+                    <h2>Manajemen Katalog Bunga</h2>
+                    <span class="count-pill">{{ count($produkList) }} Produk</span>
+                </div>
+                <span class="panel-subtitle">Sumber data: <code>storage/app/data/produk.json</code></span>
+            </div>
             <button type="button" class="btn btn-primary" onclick="bukaTambahProduk()">
                 + Tambah Produk Baru
             </button>
@@ -26,17 +32,24 @@
                 </thead>
                 <tbody>
                     @forelse($produkList as $prod)
+                        @php
+                            $stokBadge = 'badge-selesai';
+                            if (($prod['stok'] ?? '') === 'Pre-Order') $stokBadge = 'badge-pending';
+                            elseif (($prod['stok'] ?? '') === 'Habis') $stokBadge = 'badge-batal';
+                        @endphp
                         <tr>
-                            <td><img src="{{ asset($prod['gambar']) }}" alt="{{ $prod['nama'] }}" class="thumb-img"></td>
                             <td>
-                                <strong>{{ $prod['nama'] }}</strong><br>
-                                <small style="color: var(--text-muted);">{{ $prod['id'] }} &bull; {{ $prod['ukuran'] }}</small>
+                                <img src="{{ asset($prod['gambar']) }}" alt="{{ $prod['nama'] }}" class="thumb-img">
                             </td>
-                            <td>{{ $prod['kategori'] }}</td>
-                            <td><strong>Rp {{ number_format($prod['harga'], 0, ',', '.') }}</strong></td>
-                            <td><span class="badge badge-selesai">{{ $prod['stok'] }}</span></td>
                             <td>
-                                <div style="display: flex; gap: 6px;">
+                                <strong class="cell-primary">{{ $prod['nama'] }}</strong>
+                                <span class="cell-sub">{{ $prod['id'] }} &bull; {{ $prod['ukuran'] }}</span>
+                            </td>
+                            <td><span class="badge-cat-soft">{{ $prod['kategori'] }}</span></td>
+                            <td><strong class="price-text">Rp {{ number_format($prod['harga'], 0, ',', '.') }}</strong></td>
+                            <td><span class="badge {{ $stokBadge }}">{{ $prod['stok'] }}</span></td>
+                            <td>
+                                <div class="table-actions">
                                     <button type="button" class="btn btn-sm btn-edit"
                                         data-produk="{{ json_encode($prod) }}"
                                         onclick="bukaEditProduk(this)">Edit</button>
@@ -46,27 +59,27 @@
                                         data-confirm="Hapus produk {{ $prod['id'] }} dari katalog?"
                                         onsubmit="return confirm(this.dataset.confirm)">
                                         @csrf
-                                    <button type="submit" class="btn btn-sm btn-delete">Hapus</button>
+                                        <button type="submit" class="btn btn-sm btn-delete">Hapus</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="text-align: center; color: var(--text-muted);">Belum ada produk di katalog.</td>
+                            <td colspan="6" class="table-empty">Belum ada produk di katalog.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
     <!-- MODAL TAMBAH / EDIT PRODUK -->
     <div id="modal-product" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="modal-product-title">Tambah Produk Baru</h3>
-                <button type="button" class="modal-close" onclick="tutupModalProduk()">&times;</button>
+                <button type="button" class="modal-close" onclick="tutupModalProduk()" aria-label="Tutup modal">&times;</button>
             </div>
             <form id="form-product" action="{{ route('admin.produk.tambah') }}" method="POST">
                 @csrf
@@ -119,16 +132,16 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer;">
+                    <label class="checkbox-card" for="prod-pakai-varian">
                         <input type="checkbox" id="prod-pakai-varian" name="pakai_varian" value="1" checked>
-                        Aktifkan 3 Pilihan Ukuran Bunga Papan (Kecil 500K, Sedang 600K, Besar 800K)
+                        <span>Aktifkan 3 Pilihan Ukuran Bunga Papan (Kecil 500K, Sedang 600K, Besar 800K)</span>
                     </label>
                 </div>
                 <div class="form-group">
                     <label for="prod-deskripsi">Deskripsi Produk</label>
                     <textarea id="prod-deskripsi" name="deskripsi" class="form-control" rows="3" required></textarea>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                <div class="modal-footer-actions">
                     <button type="button" class="btn btn-outline" onclick="tutupModalProduk()">Batal</button>
                     <button type="submit" class="btn btn-primary">Simpan ke JSON</button>
                 </div>
