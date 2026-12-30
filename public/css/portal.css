@@ -1,0 +1,364 @@
+/* ==========================================================================
+   DESIGN SYSTEM: LEATHERLEAF FLORIST CIAWIGEBANG (BOTANICAL MODERN & ELEGAN)
+   Stylesheet Portal 2 Aktor — Kompatibel PHP Native & Laravel 8 Blade
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-canvas: #FAF9F6;
+    --bg-white: #FFFFFF;
+    --primary: #1E4D3B;
+    --primary-dark: #143629;
+    --primary-soft: #EBF2EE;
+    --primary-border: #C5D9CE;
+    --accent: #C59B43;
+    --accent-dark: #9A7527;
+    --accent-soft: #FAF4E6;
+    --accent-border: #E8D7AD;
+    --text-main: #1F2933;
+    --text-muted: #5F6C7B;
+    --border-color: #E6E3DC;
+    --border-strong: #CFD5D1;
+    --danger: #B83A3A;
+    --radius-sm: 10px;
+    --radius-lg: 16px;
+    --shadow-card: 0 8px 28px rgba(31, 41, 51, 0.06);
+    --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    overflow-x: clip;
+}
+
+body {
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background: radial-gradient(circle at top right, #EBF2EE 0%, transparent 42%),
+                radial-gradient(circle at bottom left, #FAF4E6 0%, transparent 42%),
+                var(--bg-canvas);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 18px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.portal-wrapper {
+    width: 100%;
+    max-width: 980px;
+}
+
+/* === HEADER === */
+.portal-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.portal-pill {
+    display: inline-block;
+    background-color: var(--bg-white);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-dark);
+    font-size: 0.77rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 8px rgba(31, 41, 51, 0.04);
+}
+
+.portal-header h1 {
+    font-family: var(--font-heading);
+    font-size: 2.35rem;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.portal-header p {
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* === GRID 2 KARTU AKTOR === */
+.portal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    align-items: stretch;
+}
+
+.portal-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 34px 30px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+/* Kartu Pelanggan ditonjolkan sebagai pintu utama publik */
+.customer-card {
+    border-top: 5px solid var(--primary);
+    box-shadow: 0 12px 32px rgba(30, 77, 59, 0.10);
+}
+
+/* Kartu Admin bernuansa privat elegan dengan aksen Warm Gold */
+.admin-card {
+    border-top: 5px solid var(--accent);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FDFCFA 100%);
+}
+
+.role-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+}
+
+.badge-public {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+}
+
+.badge-private {
+    background-color: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid var(--accent-border);
+}
+
+.portal-card h2 {
+    font-family: var(--font-heading);
+    font-size: 1.52rem;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+.role-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 22px;
+}
+
+/* === LIST HAK AKSES PELANGGAN === */
+.access-list {
+    list-style: none;
+    background-color: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    font-size: 0.87rem;
+    color: var(--text-main);
+    flex: 1;
+}
+
+.access-list li {
+    margin-bottom: 10px;
+    line-height: 1.55;
+    font-weight: 500;
+}
+
+.access-list li:last-child {
+    margin-bottom: 0;
+}
+
+.customer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: auto;
+}
+
+/* === FORM LOGIN ADMIN === */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text-main);
+    background-color: var(--bg-white);
+    transition: var(--transition);
+}
+
+.form-control:hover {
+    border-color: var(--border-strong);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3.5px rgba(30, 77, 59, 0.12);
+}
+
+.login-error {
+    background-color: #FDF2F2;
+    border: 1px solid #F2CCCC;
+    color: #9E2B2B;
+    font-size: 0.84rem;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    display: none;
+}
+
+.login-error.show {
+    display: block;
+}
+
+.logged-info-box {
+    background-color: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-dark);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.demo-hint {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background-color: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.demo-hint code {
+    background-color: var(--bg-white);
+    border: 1px solid var(--accent-border);
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+/* === BUTTONS === */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: var(--transition);
+}
+
+.btn:active {
+    transform: scale(0.985);
+}
+
+.btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(197, 155, 67, 0.35);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(30, 77, 59, 0.22);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-dark {
+    background-color: var(--text-main);
+    color: #FFFFFF;
+}
+
+.btn-dark:hover {
+    background-color: #11171D;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(31, 41, 51, 0.2);
+}
+
+.btn-outline {
+    background-color: var(--bg-white);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+}
+
+.btn-outline:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-dark);
+    color: var(--primary-dark);
+}
+
+/* === FOOTER === */
+.portal-footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    margin-top: 30px;
+}
+
+@media (max-width: 780px) {
+    .portal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .portal-header h1 {
+        font-size: 1.85rem;
+    }
+
+    .portal-card {
+        padding: 26px 22px;
+    }
+}
